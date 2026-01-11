@@ -1,0 +1,138 @@
+# Render Deployment Configuration
+# Simon Game App - Multiplayer Simon Says Game
+
+## Repository
+- **GitHub**: https://github.com/lilachv-web/simon-game-app
+- **Branch**: main
+- **Auto-deploy**: Enabled (deploys on every commit to main)
+
+---
+
+## Backend Web Service
+
+### Service Details
+- **Name**: `simon-game-backend`
+- **Type**: Web Service
+- **Service ID**: `srv-d5hp2m7gi27c7384ml50`
+- **URL**: https://simon-game-backend-sx0w.onrender.com
+- **Dashboard**: https://dashboard.render.com/web/srv-d5hp2m7gi27c7384ml50
+- **Region**: Oregon (oregon)
+- **Plan**: Starter
+- **Runtime**: Node.js
+- **Port**: 10000
+
+### Build Configuration
+- **Build Command**: `npm install && npm run build`
+- **Start Command**: `npm start`
+- **Health Check Path**: (not configured)
+
+### Environment Variables
+| Variable | Value | Notes |
+|----------|-------|-------|
+| `NODE_ENV` | `production` | Runtime environment |
+| `PORT` | `10000` | Server port (Render sets this automatically) |
+| `JWT_SECRET` | `[GENERATED]` | Secret key for JWT tokens (auto-generated, stored in Render dashboard) |
+| `FRONTEND_URL` | `https://simon-game-frontend-fjab.onrender.com` | Frontend URL for CORS configuration |
+
+### SSH Access
+- **SSH Address**: `srv-d5hp2m7gi27c7384ml50@ssh.oregon.render.com`
+
+---
+
+## Frontend Static Site
+
+### Service Details
+- **Name**: `simon-game-frontend`
+- **Type**: Static Site
+- **Service ID**: `srv-d5hp2p75r7bs73bjgtg0`
+- **URL**: https://simon-game-frontend-fjab.onrender.com
+- **Dashboard**: https://dashboard.render.com/static/srv-d5hp2p75r7bs73bjgtg0
+- **Region**: Oregon (oregon)
+- **Plan**: Starter
+
+### Build Configuration
+- **Build Command**: `cd frontend && npm install && npm run build`
+- **Publish Path**: `frontend/dist`
+- **Root Directory**: (root of repository)
+
+### Environment Variables
+| Variable | Value | Notes |
+|----------|-------|-------|
+| `VITE_API_URL` | `https://simon-game-backend-sx0w.onrender.com` | Backend API endpoint (used at build time) |
+| `VITE_SOCKET_URL` | `https://simon-game-backend-sx0w.onrender.com` | WebSocket server endpoint (used at build time) |
+
+---
+
+## Deployment Workflow
+
+1. **Code Push**: Push changes to `main` branch on GitHub
+2. **Auto-deploy**: Render automatically detects changes and triggers deployment
+3. **Build**: Both services build in parallel
+4. **Deploy**: Services are deployed after successful builds
+
+### Manual Deployment
+- Navigate to service dashboard
+- Click "Manual Deploy" → "Deploy latest commit"
+
+---
+
+## Service Dependencies
+
+- **Frontend** depends on **Backend**:
+  - Frontend connects to backend API at `VITE_API_URL`
+  - Frontend connects to backend WebSocket at `VITE_SOCKET_URL`
+  - Backend allows CORS from `FRONTEND_URL`
+
+---
+
+## Important Notes
+
+⚠️ **Security**:
+- `JWT_SECRET` is a sensitive value stored securely in Render dashboard
+- Never commit secrets to the repository
+- Environment variables are set in Render dashboard, not in code
+
+⚠️ **Environment Variables**:
+- Frontend environment variables (`VITE_*`) are embedded at **build time**
+- Changes to frontend env vars require a new build/deployment
+- Backend environment variables are available at **runtime**
+
+⚠️ **URLs**:
+- Render URLs are stable but may change if service is recreated
+- Update `FRONTEND_URL` in backend if frontend URL changes
+- Update `VITE_API_URL` and `VITE_SOCKET_URL` in frontend if backend URL changes
+
+---
+
+## Monitoring & Logs
+
+- **Backend Logs**: https://dashboard.render.com/web/srv-d5hp2m7gi27c7384ml50/logs
+- **Frontend Logs**: https://dashboard.render.com/static/srv-d5hp2p75r7bs73bjgtg0/logs
+- **Metrics**: Available in each service's dashboard
+
+---
+
+## Troubleshooting
+
+### Backend Issues
+- Check build logs for TypeScript compilation errors
+- Verify `JWT_SECRET` is set in environment variables
+- Check that `PORT` matches Render's port (10000)
+- Verify `FRONTEND_URL` matches actual frontend URL
+
+### Frontend Issues
+- Check build logs for Vite build errors
+- Verify `VITE_API_URL` and `VITE_SOCKET_URL` point to correct backend URL
+- Ensure `frontend/dist` directory is generated after build
+- Check browser console for API connection errors
+
+### Connection Issues
+- Verify CORS is configured correctly in backend
+- Check that backend URL is accessible (not suspended)
+- Verify WebSocket connections are allowed by Render
+
+---
+
+## Last Updated
+- **Date**: 2026-01-11
+- **Services Created**: 2026-01-11T12:02:32Z (Backend), 2026-01-11T12:02:45Z (Frontend)

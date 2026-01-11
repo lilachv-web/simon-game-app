@@ -13,6 +13,7 @@ body {
   font-family: system-ui, -apple-system, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  background: linear-gradient(to bottom right, #e9d5ff, #d8b4fe, #c084fc);
   
   /* Prevent overscroll bounce (iOS pull-to-refresh) */
   overscroll-behavior: none;
